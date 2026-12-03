@@ -1,3 +1,4 @@
+
 const URL_API = 'http://localhost:3001';
 
 let oQueEstaFazendo = '';
@@ -134,49 +135,54 @@ function excluir() {
 
 async function salvar() {
     const id_estoque = document.getElementById("inputId_estoque").value;
-    const quantidade = document.getElementById("inputquantidade_estoque").value;
-    const estoque_minimo = document.getElementById("inputestoque_minimo").value;
-    const data_atualizacao = document.getElementById("inputdata_atualizacao").value;
-    const id_produto = document.getElementById("inputId_produto").value;
 
-    if (quantidade === "" || isNaN(quantidade) || !Number.isInteger(Number(quantidade))) {
-        mostrarAviso("A quantidade deve ser um número inteiro");
-        return;
-    }
+    // VALIDAÇÕES PARA INSERIR E ALTERAR
+    if (oQueEstaFazendo === 'inserindo' || oQueEstaFazendo === 'alterando') {
 
-    if (estoque_minimo === "" || isNaN(estoque_minimo) || !Number.isInteger(Number(estoque_minimo))) {
-        mostrarAviso("O estoque mínimo deve ser um número inteiro");
-        return;
-    }
+        const quantidade = document.getElementById("inputquantidade_estoque").value;
+        const estoque_minimo = document.getElementById("inputestoque_minimo").value;
+        const data_atualizacao = document.getElementById("inputdata_atualizacao").value;
+        const id_produto = document.getElementById("inputId_produto").value;
 
-    if (data_atualizacao === "") {
-        mostrarAviso("A data de atualização é obrigatória");
-        return;
-    }
+        if (quantidade === "" || isNaN(quantidade) || !Number.isInteger(Number(quantidade))) {
+            mostrarAviso("A quantidade deve ser um número inteiro");
+            return;
+        }
 
-    const dataHoje = new Date();
-    const ano = dataHoje.getFullYear();
-    const mes = String(dataHoje.getMonth() + 1).padStart(2, '0');
-    const dia = String(dataHoje.getDate()).padStart(2, '0');
+        if (estoque_minimo === "" || isNaN(estoque_minimo) || !Number.isInteger(Number(estoque_minimo))) {
+            mostrarAviso("O estoque mínimo deve ser um número inteiro");
+            return;
+        }
 
-    const dataAtual = `${ano}-${mes}-${dia}`;
+        if (data_atualizacao === "") {
+            mostrarAviso("A data de atualização é obrigatória");
+            return;
+        }
 
-    if (data_atualizacao !== dataAtual) {
-        mostrarAviso("A data de atualização deve ser a data de hoje");
-        return;
-    }
+        const dataHoje = new Date();
+        const ano = dataHoje.getFullYear();
+        const mes = String(dataHoje.getMonth() + 1).padStart(2, '0');
+        const dia = String(dataHoje.getDate()).padStart(2, '0');
 
-    if (id_produto === "") {
-        mostrarAviso("Selecione um produto");
-        return;
+        const dataAtual = `${ano}-${mes}-${dia}`;
+
+        if (data_atualizacao !== dataAtual) {
+            mostrarAviso("A data de atualização deve ser a data de hoje");
+            return;
+        }
+
+        if (id_produto === "") {
+            mostrarAviso("Selecione um produto");
+            return;
+        }
     }
 
     const dadosestoque = {
         id_estoque,
-        quantidade,
-        estoque_minimo,
-        data_atualizacao,
-        id_produto
+        quantidade: document.getElementById("inputquantidade_estoque").value,
+        estoque_minimo: document.getElementById("inputestoque_minimo").value,
+        data_atualizacao: document.getElementById("inputdata_atualizacao").value,
+        id_produto: document.getElementById("inputId_produto").value
     };
 
     try {

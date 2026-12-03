@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-br">
 
@@ -24,7 +23,7 @@
 
         <section id="area_login">
 
-            <h2>Entrar na minha conta</h2>
+            <h2 id="titulo_area_login">Entrar na minha conta</h2>
 
             <form id="form_login">
 
@@ -37,9 +36,15 @@
                     <label for="senha_pessoa">Senha:</label>
                     <input type="password" id="senha_pessoa">
 
-                    <div class="mostrar_senha">
-                        <input type="checkbox" id="mostrar_senha">
-                        <label for="mostrar_senha">Mostrar senha</label>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin: 10px 0 18px;">
+                        <div class="mostrar_senha" style="margin: 0;">
+                            <input type="checkbox" id="mostrar_senha">
+                            <label for="mostrar_senha">Mostrar senha</label>
+                        </div>
+
+                        <a href="#" id="link_esqueci_senha" style="color: #ed536b; font-size: 13.5px; text-decoration: none; font-weight: bold;">
+                            Esqueci minha senha
+                        </a>
                     </div>
                 </div>
 
@@ -48,6 +53,32 @@
                 <p id="mensagem_login"></p>
 
             </form>
+
+            <!-- ÁREA DE RECUPERAÇÃO DE SENHA -->
+            <div id="area_esqueci_senha" style="display: none;">
+
+                <p style="color: #a4a4ae; font-size: 14px; line-height: 1.55; margin-bottom: 18px;">
+                    Informe seu e-mail cadastrado. Enviaremos um link para você redefinir sua senha.
+                </p>
+
+                <div>
+                    <label for="email_recuperacao">E-mail cadastrado:</label>
+                    <input type="email" id="email_recuperacao" placeholder="Digite seu e-mail">
+                </div>
+
+                <button type="button" id="btn_enviar_recuperacao" style="margin-top: 18px;">
+                    Enviar link de recuperação
+                </button>
+
+                <p id="mensagem_recuperacao" style="margin-top: 14px; font-size: 14px; font-weight: bold;"></p>
+
+                <p style="text-align: center; margin-top: 18px;">
+                    <a href="#" id="voltar_login" style="color: #d2d2da; font-size: 13.5px; text-decoration: none; font-weight: bold;">
+                        ← Voltar para o login
+                    </a>
+                </p>
+
+            </div>
 
             <p id="link_cadastro">
                 Ainda não possui uma conta?

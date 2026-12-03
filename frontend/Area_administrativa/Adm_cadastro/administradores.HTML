@@ -5,75 +5,121 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administradores - Mercado</title>
+    <title>Administradores - Mercado Tangerinas Felizes</title>
     <link rel="stylesheet" href="administradores.css">
 </head>
 
 <body>
 
     <header>
-        <h1>Gerenciamento de administradores</h1>
-        <a href="../Menu/menu.HTML">Voltar ao menu</a>
+        <h1>Gerenciamento de Administradores</h1>
+        <p>Cadastre e consulte os administradores do sistema.</p>
     </header>
 
-    <main>
+    <nav>
+        <a href="../Menu/menu.html">Menu</a>
+        <a href="../Pedidos/pedidos.html">Pedidos</a>
+        <a href="../Produtos/produtos.html">Produtos</a>
+        <a href="../Categorias/categoria.html">Categorias</a>
+        <a href="../Clientes/clientes.html">Clientes</a>
+        <a href="../Estoque/estoque.html">Estoque</a>
+        <a href="../Adm_cadastro/administradores.HTML">Administradores</a>
+    </nav>
 
-        <section>
+    <main class="container-master">
+
+        <section class="formulario-autorizacao">
+
             <h2>Confirmar sua autorização</h2>
 
-            <p>Informe seus dados de administrador para realizar o cadastro.</p>
+            <p class="descricao">
+                Informe seus dados de administrador para realizar cadastros
+                e consultar os administradores registrados.
+            </p>
 
-            <div>
-                <label for="email_adm">Seu e-mail:</label>
-                <input type="email" id="email_adm">
-            </div>
+            <label for="email_adm">Seu e-mail:</label>
+            <input
+                type="email"
+                id="email_adm"
+                placeholder="Digite seu e-mail de administrador"
+            >
 
-            <div>
-                <label for="senha_adm">Sua senha:</label>
-                <input type="password" id="senha_adm">
-            </div>
+            <label for="senha_adm">Sua senha:</label>
+            <input
+                type="password"
+                id="senha_adm"
+                placeholder="Digite sua senha de administrador"
+            >
+
         </section>
 
-        <section>
+        <section class="form-esquerda">
+
             <h2>Cadastrar administrador</h2>
 
             <form id="form_administrador">
 
-                <div>
-                    <label for="nome_pessoa">Nome:</label>
-                    <input type="text" id="nome_pessoa">
-                </div>
+                <label for="nome_pessoa">Nome:</label>
+                <input
+                    type="text"
+                    id="nome_pessoa"
+                    placeholder="Nome completo"
+                    maxlength="100"
+                    required
+                >
 
-                <div>
-                    <label for="email_pessoa">E-mail:</label>
-                    <input type="email" id="email_pessoa">
-                </div>
+                <label for="email_pessoa">E-mail:</label>
+                <input
+                    type="email"
+                    id="email_pessoa"
+                    placeholder="Digite o e-mail"
+                    maxlength="150"
+                    required
+                >
 
-                <div>
-                    <label for="senha_pessoa">Senha:</label>
-                    <input type="password" id="senha_pessoa">
-                </div>
+                <label for="senha_pessoa">Senha:</label>
+                <input
+                    type="password"
+                    id="senha_pessoa"
+                    placeholder="Crie uma senha"
+                    maxlength="255"
+                    required
+                >
 
-                <button type="submit">Cadastrar administrador</button>
+                <button type="submit" id="btCadastrar">
+                    Cadastrar administrador
+                </button>
 
             </form>
 
             <p id="mensagem"></p>
+
         </section>
 
-        <section>
+        <section class="lista-administradores">
+
             <h2>Administradores cadastrados</h2>
+
+            <p class="descricao">
+                Confirme seus dados de administrador acima e clique no botão
+                para consultar os registros.
+            </p>
 
             <button type="button" id="listar_administradores">
                 Consultar administradores
             </button>
 
             <div id="lista_administradores"></div>
+
         </section>
 
     </main>
 
-    <script src="administradores.js"></script>
+    <footer>
+        <p>Isabela Maria Ferreira dos Santos | Turma M32 | 2026</p>
+    </footer>
+
+    <script src="administradores.JS"></script>
 
 </body>
 </html>

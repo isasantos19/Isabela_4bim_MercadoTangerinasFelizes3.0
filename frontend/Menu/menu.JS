@@ -11,20 +11,166 @@ let categoriaSelecionada = "";
 let enderecoAPI = "http://localhost:3001";
 
 let tempoNotificacao;
+let tempoCarrossel;
 
-// Criar notificação
+// =========================================
+// CONTROLE DO MENU LATERAL (SIDEBAR)
+// =========================================
+
+const btnToggleSidebar = document.getElementById("btn_toggle_sidebar");
+const btnMobileSidebar = document.getElementById("btn_mobile_sidebar");
+const sidebarItens = document.querySelectorAll(".sidebar-item[data-secao]");
+
+// Garante que o menu inicia EXPANDIDO ao abrir a página
+document.body.classList.remove("sidebar-recolhida");
+
+if (btnToggleSidebar) {
+    btnToggleSidebar.addEventListener("click", function () {
+        if (window.innerWidth <= 768) {
+            document.body.classList.toggle("sidebar-mobile-aberta");
+            return;
+        }
+
+        const estaRecolhida = document.body.classList.toggle("sidebar-recolhida");
+        btnToggleSidebar.setAttribute("aria-expanded", String(!estaRecolhida));
+    });
+}
+
+if (btnMobileSidebar) {
+    btnMobileSidebar.addEventListener("click", function () {
+        document.body.classList.toggle("sidebar-mobile-aberta");
+    });
+}
+
+// Destaca o item ativo ao clicar na barra lateral
+sidebarItens.forEach(function (item) {
+    item.addEventListener("click", function () {
+        sidebarItens.forEach(function (el) {
+            el.classList.remove("ativo");
+        });
+        item.classList.add("ativo");
+
+        if (window.innerWidth <= 768) {
+            document.body.classList.remove("sidebar-mobile-aberta");
+        }
+    });
+});
+
+// =========================================
+// IDENTIFICAR ADMINISTRADOR (APENAS NO MENU LATERAL)
+// =========================================
+
+let grupoAdmSidebar = document.getElementById("grupo_adm_sidebar");
+let permissaoAdm = sessionStorage.getItem("permissao_adm");
+
+if (grupoAdmSidebar && permissaoAdm === "true") {
+    grupoAdmSidebar.style.display = "flex";
+}
+
+// =========================================
+// IDENTIFICAR USUÁRIO E ACESSAR PERFIL
+// =========================================
+
+let linkPerfil = document.getElementById("link_perfil");
+let nomePerfil = document.getElementById("nome_perfil");
+
+let linkPerfilSidebar = document.getElementById("link_perfil_sidebar");
+
+let btnSairConta = document.getElementById("btn_sair_conta");
+let textoSairConta = document.getElementById("texto_sair_conta");
+
+let idPessoa = sessionStorage.getItem("id_pessoa");
+let nomePessoa = sessionStorage.getItem("nome_pessoa");
+
+const urlLogin = "../Cliente/Acesso e Cadastro/login/login.HTML";
+const urlPerfil = "../Cliente/Area_conta/perfil/perfil.HTML";
+
+if (idPessoa) {
+    const textoNome = nomePessoa || "Minha conta";
+
+    if (linkPerfil && nomePerfil) {
+        linkPerfil.href = urlPerfil;
+        nomePerfil.textContent = textoNome;
+        linkPerfil.title = "Acessar meu perfil";
+        linkPerfil.setAttribute("aria-label", "Acessar meu perfil");
+    }
+
+    if (linkPerfilSidebar) {
+        linkPerfilSidebar.href = urlPerfil;
+        linkPerfilSidebar.title = "Acessar meu perfil";
+    }
+
+    if (btnSairConta && textoSairConta) {
+        textoSairConta.textContent = "Sair da conta";
+        btnSairConta.addEventListener("click", function (event) {
+            event.preventDefault();
+            sessionStorage.clear();
+            window.location.reload();
+        });
+    }
+} else {
+    if (linkPerfil && nomePerfil) {
+        linkPerfil.href = urlLogin;
+        nomePerfil.textContent = "Entrar";
+    }
+
+    if (linkPerfilSidebar) {
+        linkPerfilSidebar.href = urlLogin;
+    }
+}
+
+// =========================================
+// CARROSSEL AUTOMÁTICO
+// =========================================
+
+let imagensCarrossel = document.querySelectorAll('input[name="carrossel"]');
+let imagemAtual = 0;
+
+function trocarImagem() {
+    if (imagensCarrossel.length === 0) return;
+
+    imagemAtual++;
+    if (imagemAtual >= imagensCarrossel.length) {
+        imagemAtual = 0;
+    }
+
+    imagensCarrossel[imagemAtual].checked = true;
+}
+
+function iniciarCarrossel() {
+    if (imagensCarrossel.length === 0) return;
+
+    clearInterval(tempoCarrossel);
+    tempoCarrossel = setInterval(function () {
+        trocarImagem();
+    }, 5000);
+}
+
+for (let i = 0; i < imagensCarrossel.length; i++) {
+    imagensCarrossel[i].addEventListener("change", function () {
+        if (imagensCarrossel[i].checked) {
+            imagemAtual = i;
+            iniciarCarrossel();
+        }
+    });
+}
+
+iniciarCarrossel();
+
+// =========================================
+// NOTIFICAÇÃO
+// =========================================
+
 let notificacao = document.createElement("div");
-
 notificacao.textContent = "Produto adicionado ao carrinho!";
-
 notificacao.style.position = "fixed";
 notificacao.style.bottom = "25px";
 notificacao.style.right = "25px";
-notificacao.style.backgroundColor = "#238636";
+notificacao.style.backgroundColor = "#c9192e";
 notificacao.style.color = "#ffffff";
 notificacao.style.padding = "16px 22px";
-notificacao.style.borderRadius = "8px";
-notificacao.style.boxShadow = "0 3px 12px rgba(0, 0, 0, 0.2)";
+notificacao.style.borderRadius = "10px";
+notificacao.style.boxShadow = "0 3px 15px rgba(0, 0, 0, 0.25)";
 notificacao.style.fontSize = "14px";
 notificacao.style.fontWeight = "bold";
 notificacao.style.zIndex = "1000";
@@ -32,22 +178,22 @@ notificacao.style.display = "none";
 
 document.body.appendChild(notificacao);
 
-// Exibir notificação
 function exibirNotificacao() {
     notificacao.style.display = "block";
-
     clearTimeout(tempoNotificacao);
 
-    tempoNotificacao = setTimeout(function() {
+    tempoNotificacao = setTimeout(function () {
         notificacao.style.display = "none";
     }, 3000);
 }
 
-// Obter ou criar o carrinho temporário
+// =========================================
+// CARRINHO TEMPORÁRIO
+// =========================================
+
 async function obterIdentificadorCarrinho() {
     let identificador = localStorage.getItem("identificador_carrinho");
 
-    // Verificar se o carrinho salvo ainda existe no banco
     if (identificador) {
         let verificacao = await fetch(
             enderecoAPI + "/api/carrinho/visitante/" + identificador
@@ -57,7 +203,6 @@ async function obterIdentificadorCarrinho() {
             return identificador;
         }
 
-        // Se o carrinho não existir mais, apagar o identificador antigo
         if (verificacao.status === 404) {
             localStorage.removeItem("identificador_carrinho");
             identificador = null;
@@ -66,7 +211,6 @@ async function obterIdentificadorCarrinho() {
         }
     }
 
-    // Criar um novo carrinho
     let resposta = await fetch(enderecoAPI + "/api/carrinho", {
         method: "POST",
         headers: {
@@ -82,20 +226,17 @@ async function obterIdentificadorCarrinho() {
     }
 
     identificador = dados.carrinho.identificador_temporario;
-
     localStorage.setItem("identificador_carrinho", identificador);
 
     return identificador;
 }
 
-// Adicionar produto ao carrinho
 async function adicionarAoCarrinho(idProduto) {
     try {
         let identificador = await obterIdentificadorCarrinho();
 
         let resposta = await fetch(
-            enderecoAPI + "/api/carrinho/visitante/" +
-            identificador + "/itens",
+            enderecoAPI + "/api/carrinho/visitante/" + identificador + "/itens",
             {
                 method: "POST",
                 headers: {
@@ -116,13 +257,15 @@ async function adicionarAoCarrinho(idProduto) {
         }
 
         exibirNotificacao();
-
     } catch (erro) {
         alert("Não foi possível conectar ao servidor.");
     }
 }
 
-// Escolher ícone da categoria
+// =========================================
+// CATEGORIAS E PRODUTOS
+// =========================================
+
 function escolherIcone(nomeCategoria) {
     let nome = nomeCategoria.toLowerCase();
 
@@ -138,7 +281,6 @@ function escolherIcone(nomeCategoria) {
     return "🛍️";
 }
 
-// Carregar produtos
 async function carregarProdutos() {
     mensagemProdutos.textContent = "Carregando produtos...";
     listaProdutos.innerHTML = "";
@@ -157,7 +299,6 @@ async function carregarProdutos() {
     filtrarProdutos();
 }
 
-// Criar categorias automaticamente
 function carregarCategorias() {
     listaCategorias.innerHTML = "";
 
@@ -218,7 +359,7 @@ function criarBotaoCategoria(nome, id, icone) {
     botao.appendChild(imagem);
     botao.appendChild(texto);
 
-    botao.addEventListener("click", function() {
+    botao.addEventListener("click", function () {
         selecionarCategoria(id, botao);
     });
 
@@ -259,7 +400,6 @@ function filtrarProdutos() {
     exibirProdutos(resultado);
 }
 
-// Exibir produtos
 function exibirProdutos(lista) {
     listaProdutos.innerHTML = "";
 
@@ -274,16 +414,31 @@ function exibirProdutos(lista) {
         let produto = lista[i];
 
         let artigo = document.createElement("article");
-
         let imagem = document.createElement("img");
-        imagem.src = produto.imagem_produto;
+
+        if (produto.imagem_produto) {
+            if (/^https?:\/\//i.test(produto.imagem_produto)) {
+                imagem.src = produto.imagem_produto;
+            } else {
+                imagem.src = enderecoAPI + "/imagens/" + produto.imagem_produto;
+            }
+        } else {
+            imagem.src = enderecoAPI + "/imagens/silhueta.png";
+        }
+
+        imagem.onerror = function () {
+            this.onerror = null;
+            this.src = enderecoAPI + "/imagens/silhueta.png";
+        };
+
         imagem.alt = produto.nome_produto;
 
         let nome = document.createElement("h4");
         nome.textContent = produto.nome_produto;
 
         let preco = document.createElement("p");
-        preco.textContent = "Preço: R$ " +
+        preco.textContent =
+            "Preço: R$ " +
             Number(produto.preco_produto).toFixed(2).replace(".", ",");
 
         let unidade = document.createElement("p");
@@ -294,7 +449,7 @@ function exibirProdutos(lista) {
         botaoAdicionar.classList.add("botao_adicionar");
         botaoAdicionar.textContent = "Adicionar ao carrinho";
 
-        botaoAdicionar.addEventListener("click", function() {
+        botaoAdicionar.addEventListener("click", function () {
             adicionarAoCarrinho(produto.id_produto);
         });
 
@@ -308,13 +463,11 @@ function exibirProdutos(lista) {
     }
 }
 
-// Pesquisar produtos
-formPesquisa.addEventListener("submit", function(event) {
+formPesquisa.addEventListener("submit", function (event) {
     event.preventDefault();
     filtrarProdutos();
 });
 
-// Iniciar página
 async function iniciarPagina() {
     try {
         await carregarProdutos();
@@ -324,19 +477,3 @@ async function iniciarPagina() {
 }
 
 iniciarPagina();
-
-// Acessar minhas compras
-let linkMinhasCompras = document.getElementById("link_minhas_compras");
-
-linkMinhasCompras.addEventListener("click", function(event) {
-    event.preventDefault();
-
-    let idCliente = sessionStorage.getItem("id_cliente");
-
-    if (idCliente) {
-        window.location.href = linkMinhasCompras.href;
-    } else {
-        sessionStorage.setItem("pagina_retorno", linkMinhasCompras.href);
-        window.location.href = "../Cliente/Acesso e Cadastro/login/login.HTML";
-    }
-});

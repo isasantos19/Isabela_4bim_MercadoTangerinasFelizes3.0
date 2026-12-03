@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redefinir Senha - Mercado Tangerinas Felizes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1d1720 0%, #101014 55%);
+            color: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: rgba(22, 22, 24, 0.9);
+            border-bottom: 1px solid #292930;
+            padding: 18px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        header h1 {
+            font-size: 20px;
+            color: #ffffff;
+        }
+
+        header a {
+            color: #d2d2da;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        header a:hover {
+            color: #ffffff;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 18px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 440px;
+            background: linear-gradient(145deg, #1d1d26, #1b1b22);
+            border: 1px solid #303038;
+            border-radius: 16px;
+            padding: 34px 30px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #c91936, #ed536b);
+        }
+
+        h2 {
+            font-size: 23px;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        p.sub {
+            color: #a4a4ae;
+            font-size: 14px;
+            margin-bottom: 22px;
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            font-size: 13.5px;
+            font-weight: bold;
+            color: #d5d5dc;
+            margin: 16px 0 8px;
+        }
+
+        input[type="password"],
+        input[type="text"] {
+            width: 100%;
+            height: 46px;
+            padding: 12px 14px;
+            border: 1px solid #383840;
+            border-radius: 8px;
+            background-color: #111116;
+            color: #ffffff;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #c91936;
+            box-shadow: 0 0 0 3px rgba(201, 25, 54, 0.2);
+        }
+
+        .mostrar-senha {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            font-size: 13.5px;
+            color: #d2d2da;
+        }
+
+        .mostrar-senha input {
+            accent-color: #c91936;
+            cursor: pointer;
+        }
+
+        .mostrar-senha label {
+            margin: 0;
+            font-weight: normal;
+            cursor: pointer;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 24px;
+            padding: 14px;
+            background-color: #c91936;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(201, 25, 54, 0.3);
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #a5122a;
+        }
+
+        button:disabled {
+            background-color: #3a3a44;
+            color: #8a8a93;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        #mensagem {
+            margin-top: 16px;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .link-voltar {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            color: #d2d2da;
+            font-size: 13.5px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .link-voltar:hover {
+            color: #ffffff;
+        }
+
+        footer {
+            background-color: #161618;
+            border-top: 1px solid #292930;
+            text-align: center;
+            padding: 18px;
+            color: #8a8a93;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Mercado Tangerinas Felizes</h1>
+        <a href="../login/login.HTML">Voltar ao login</a>
+    </header>
+
+    <main>
+        <div class="card">
+            <h2>Criar nova senha</h2>
+            <p class="sub">Digite sua nova senha abaixo para recuperar o acesso à sua conta.</p>
+
+            <form id="form_redefinir">
+                <label for="nova_senha">Nova senha:</label>
+                <input type="password" id="nova_senha" placeholder="Mínimo de 6 caracteres" required>
+
+                <label for="confirmar_senha">Confirmar nova senha:</label>
+                <input type="password" id="confirmar_senha" placeholder="Repita a nova senha" required>
+
+                <div class="mostrar-senha">
+                    <input type="checkbox" id="mostrar_senhas">
+                    <label for="mostrar_senhas">Mostrar senhas</label>
+                </div>
+
+                <button type="submit" id="btn_salvar">Salvar nova senha</button>
+            </form>
+
+            <p id="mensagem"></p>
+
+            <a href="../login/login.HTML" class="link-voltar">← Ir para o login</a>
+        </div>
+    </main>
+
+    <footer>
+        <p>Mercado Tangerinas Felizes</p>
+    </footer>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const token = params.get("token");
+        const mensagem = document.getElementById("mensagem");
+        const form = document.getElementById("form_redefinir");
+        const btnSalvar = document.getElementById("btn_salvar");
+        const checkboxMostrar = document.getElementById("mostrar_senhas");
+
+        checkboxMostrar.onchange = function () {
+            const tipo = checkboxMostrar.checked ? "text" : "password";
+            document.getElementById("nova_senha").type = tipo;
+            document.getElementById("confirmar_senha").type = tipo;
+        };
+
+        if (!token) {
+            form.style.display = "none";
+            mensagem.style.color = "#ed536b";
+            mensagem.textContent = "Link inválido ou incompleto. Solicite uma nova recuperação na tela de login.";
+        }
+
+        form.onsubmit = async function (event) {
+            event.preventDefault();
+
+            const nova_senha = document.getElementById("nova_senha").value;
+            const confirmar_senha = document.getElementById("confirmar_senha").value;
+
+            if (nova_senha.length < 6) {
+                mensagem.style.color = "#ed536b";
+                mensagem.textContent = "A senha deve ter pelo menos 6 caracteres.";
+                return;
+            }
+
+            if (nova_senha !== confirmar_senha) {
+                mensagem.style.color = "#ed536b";
+                mensagem.textContent = "As senhas não coincidem.";
+                return;
+            }
+
+            btnSalvar.disabled = true;
+            btnSalvar.textContent = "Salvando...";
+
+            try {
+                const resposta = await fetch("http://localhost:3001/api/recuperar-senha/redefinir-senha", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ token, nova_senha })
+                });
+
+                const dados = await resposta.json();
+
+                if (resposta.ok) {
+                    form.style.display = "none";
+                    mensagem.style.color = "#86efac";
+                    mensagem.textContent = "Senha redefinida com sucesso! Redirecionando para o login...";
+
+                    setTimeout(() => {
+                        window.location.href = "../login/login.HTML";
+                    }, 2200);
+                } else {
+                    mensagem.style.color = "#ed536b";
+                    mensagem.textContent = dados.mensagem || "Não foi possível redefinir a senha.";
+                    btnSalvar.disabled = false;
+                    btnSalvar.textContent = "Salvar nova senha";
+                }
+            } catch (erro) {
+                mensagem.style.color = "#ed536b";
+                mensagem.textContent = "Erro ao conectar com o servidor.";
+                btnSalvar.disabled = false;
+                btnSalvar.textContent = "Salvar nova senha";
+            }
+        };
+    </script>
+
+</body>
+</html>

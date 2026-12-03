@@ -4,6 +4,12 @@ let mensagem = document.getElementById("mensagem");
 let lista = document.getElementById("lista_administradores");
 let botao_listar = document.getElementById("listar_administradores");
 
+// Exibe mensagens na página
+function mostrarMensagem(texto, tipo) {
+    mensagem.innerHTML = texto;
+    mensagem.className = tipo;
+}
+
 // Cadastra um administrador
 formulario.onsubmit = async function(event) {
     event.preventDefault();
@@ -19,7 +25,7 @@ formulario.onsubmit = async function(event) {
         nome_pessoa == "" || email_pessoa == "" ||
         senha_pessoa == "") {
 
-        mensagem.innerHTML = "Preencha todos os campos.";
+        mostrarMensagem("Preencha todos os campos.", "mensagem-erro");
         return;
     }
 
@@ -40,26 +46,40 @@ formulario.onsubmit = async function(event) {
 
         let dados = await resposta.json();
 
-        mensagem.innerHTML = dados.mensagem;
-
         if (resposta.ok) {
+
+            mostrarMensagem(dados.mensagem, "mensagem-sucesso");
+
             formulario.reset();
-            document.getElementById("senha_adm").value = "";
+
+            // Mantém os dados de autorização para permitir a consulta
             lista.innerHTML = "";
+
+        } else {
+            mostrarMensagem(dados.mensagem, "mensagem-erro");
         }
 
     } catch (erro) {
-        mensagem.innerHTML = "Erro ao conectar com o servidor.";
+        mostrarMensagem(
+            "Erro ao conectar com o servidor.",
+            "mensagem-erro"
+        );
     }
 };
 
 // Consulta os administradores
 botao_listar.onclick = async function() {
+
     let email_adm = document.getElementById("email_adm").value.trim();
     let senha_adm = document.getElementById("senha_adm").value;
 
     if (email_adm == "" || senha_adm == "") {
-        mensagem.innerHTML = "Informe seu e-mail e senha de administrador.";
+
+        mostrarMensagem(
+            "Informe seu e-mail e senha de administrador.",
+            "mensagem-erro"
+        );
+
         return;
     }
 
@@ -78,29 +98,64 @@ botao_listar.onclick = async function() {
         let dados = await resposta.json();
 
         if (resposta.ok) {
+
             lista.innerHTML = "";
 
             if (dados.administradores.length == 0) {
-                lista.innerHTML = "Nenhum administrador cadastrado.";
+
+                lista.innerHTML = `
+                    <div class="lista-vazia">
+                        Nenhum administrador cadastrado.
+                    </div>
+                `;
+
+                mostrarMensagem(
+                    "Consulta realizada com sucesso.",
+                    "mensagem-sucesso"
+                );
+
                 return;
             }
 
             for (let i = 0; i < dados.administradores.length; i++) {
-                lista.innerHTML += `
-                    <div class="administrador">
-                        <strong>${dados.administradores[i].nome_pessoa}</strong>
-                        <p>${dados.administradores[i].email_pessoa}</p>
-                    </div>
-                `;
+
+                let administrador = document.createElement("div");
+                administrador.className = "administrador";
+
+                let nome = document.createElement("strong");
+                nome.textContent = dados.administradores[i].nome_pessoa;
+
+                let email = document.createElement("p");
+                email.textContent = dados.administradores[i].email_pessoa;
+
+                administrador.appendChild(nome);
+                administrador.appendChild(email);
+
+                lista.appendChild(administrador);
             }
 
-            mensagem.innerHTML = "Administradores consultados com sucesso.";
+            mostrarMensagem(
+                "Administradores consultados com sucesso.",
+                "mensagem-sucesso"
+            );
 
         } else {
-            mensagem.innerHTML = dados.mensagem;
+
+            lista.innerHTML = "";
+
+            mostrarMensagem(
+                dados.mensagem,
+                "mensagem-erro"
+            );
         }
 
     } catch (erro) {
-        mensagem.innerHTML = "Erro ao consultar os administradores.";
+
+        lista.innerHTML = "";
+
+        mostrarMensagem(
+            "Erro ao consultar os administradores.",
+            "mensagem-erro"
+        );
     }
 };

@@ -1,141 +1,70 @@
 
-/* Configurações gerais */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+/* =====================================
+   ABA MINHAS COMPRAS
+===================================== */
+
+#area_conteudo .historico_compras {
+    background: #1b1b22;
+    border: 1px solid #303038;
+    border-radius: 12px;
+    padding: 30px;
+    color: #f5f5f5;
 }
 
-body {
-    font-family: Arial, sans-serif;
-    background-color: #f2f2f2;
-    color: #222;
-}
-
-/* Cabeçalho */
-header {
-    background-color: #111;
+#area_conteudo .historico_compras h2 {
     color: white;
-    padding: 25px;
-    text-align: center;
-}
-
-header h1 {
+    font-size: 24px;
     margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #383840;
 }
 
-/* Menu */
-nav {
-    display: flex;
-    justify-content: center;
-    gap: 25px;
-    flex-wrap: wrap;
+#area_conteudo .historico_compras p {
+    color: #c7c7ce;
+    margin: 15px 0;
 }
 
-nav a {
+#area_conteudo #lista_compras {
+    width: 100%;
+    overflow-x: auto;
+}
+
+#area_conteudo #lista_compras table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+#area_conteudo #lista_compras th {
+    background: #29232b;
     color: white;
+    padding: 15px 10px;
+    text-align: left;
+}
+
+#area_conteudo #lista_compras td {
+    padding: 15px 10px;
+    border-bottom: 1px solid #383840;
+    color: #e5e5e5;
+}
+
+#area_conteudo #lista_compras a {
+    color: #ed536b;
     text-decoration: none;
     font-weight: bold;
 }
 
-nav a:hover {
-    color: #e32636;
-}
-
-/* Conteúdo principal */
-main {
-    max-width: 1000px;
-    margin: 35px auto;
-    padding: 25px;
-    background-color: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-}
-
-main h2 {
-    color: #c9192e;
-    margin-bottom: 25px;
-    border-bottom: 2px solid #c9192e;
-    padding-bottom: 10px;
-}
-
-main h3 {
-    color: #c9192e;
-    margin: 25px 0 15px;
-}
-
-main p {
-    margin: 12px 0;
-    line-height: 1.5;
-}
-
-/* Lista de compras */
-#lista_compras > div {
-    padding: 20px;
-    margin-bottom: 18px;
-    border: 1px solid #ddd;
-    border-left: 4px solid #c9192e;
-    border-radius: 6px;
-    background-color: #fff;
-}
-
-#lista_compras h3 {
-    margin-top: 0;
-}
-
-/* Botões */
-button {
-    padding: 11px 18px;
-    background-color: #c9192e;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-button:hover {
-    background-color: #a51224;
-}
-
-/* Links */
-main a {
-    color: #c9192e;
-    text-decoration: none;
-    font-weight: bold;
-}
-
-main a:hover {
+#area_conteudo #lista_compras a:hover {
     text-decoration: underline;
 }
 
-/* Mensagens */
-#mensagem_compras {
-    margin: 15px 0;
-    color: #555;
+#area_conteudo #mensagem_compras {
+    color: #ed536b;
+    margin-top: 15px;
 }
 
-/* Rodapé */
-footer {
-    background-color: #111;
-    color: white;
-    text-align: center;
-    padding: 20px;
-    margin-top: 40px;
-}
-
-/* Responsividade */
-@media (max-width: 600px) {
-    main {
-        margin: 20px 12px;
+@media (max-width: 650px) {
+    #area_conteudo .historico_compras {
         padding: 18px;
-    }
-
-    nav {
-        gap: 15px;
-    }
-
-    #lista_compras > div {
-        padding: 15px;
     }
 }

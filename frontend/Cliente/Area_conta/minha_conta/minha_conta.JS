@@ -1,4 +1,3 @@
-
 let formulario = document.getElementById("form_conta");
 let mensagem = document.getElementById("mensagem_conta");
 
@@ -7,7 +6,33 @@ let botao_salvar = document.getElementById("salvar_dados");
 let botao_cancelar = document.getElementById("cancelar_edicao");
 let botao_cep = document.getElementById("buscar_cep");
 
+// Elementos de desativar conta
+let btn_abrir_desativacao = document.getElementById("btn_abrir_desativacao");
+let confirmacao_desativacao = document.getElementById("confirmacao_desativacao");
+let btn_confirmar_desativacao = document.getElementById("btn_confirmar_desativacao");
+let btn_cancelar_desativacao = document.getElementById("btn_cancelar_desativacao");
+
 let id_cliente = sessionStorage.getItem("id_cliente");
+
+// Verifica o tipo de acesso
+let tipo_acesso = sessionStorage.getItem("tipo_acesso");
+
+// Altera a navegação quando o acesso é administrativo
+if (tipo_acesso == "adm") {
+
+    let link_inicio = document.getElementById("link_inicio");
+    let link_produtos = document.getElementById("link_produtos");
+    let link_carrinho = document.getElementById("link_carrinho");
+
+    if (link_inicio) {
+        link_inicio.href = "../../../Area_administrativa/Menu/menu.html";
+        link_inicio.innerHTML = "Área administrativa";
+    }
+
+    if (link_produtos) link_produtos.hidden = true;
+    if (link_carrinho) link_carrinho.hidden = true;
+
+}
 
 let campos = [
     "nome_pessoa",
@@ -24,15 +49,19 @@ let campos = [
 
 let dados_originais = {};
 
+
 // Carrega os dados do cliente
 async function carregarDados() {
 
     if (!id_cliente) {
+
         mensagem.innerHTML = "Faça login para visualizar seus dados.";
         return;
+
     }
 
     try {
+
         let resposta = await fetch("http://localhost:3001/api/minha-conta/" + id_cliente);
 
         let dados = await resposta.json();
@@ -54,12 +83,17 @@ async function carregarDados() {
             document.getElementById("estado_cliente").value = cliente.estado_cliente;
 
         } else {
+
             mensagem.innerHTML = dados.mensagem || "Não foi possível carregar seus dados.";
+
         }
 
     } catch (erro) {
+
         mensagem.innerHTML = "Erro ao conectar com o servidor.";
+
     }
+
 }
 
 
@@ -73,7 +107,9 @@ function guardarDados() {
         let campo = document.getElementById(campos[i]);
 
         dados_originais[campos[i]] = campo.value;
+
     }
+
 }
 
 
@@ -85,6 +121,7 @@ botao_editar.onclick = function() {
     for (let i = 0; i < campos.length; i++) {
 
         document.getElementById(campos[i]).readOnly = false;
+
     }
 
     botao_editar.hidden = true;
@@ -93,6 +130,7 @@ botao_editar.onclick = function() {
     botao_cep.hidden = false;
 
     mensagem.innerHTML = "Você pode editar seus dados.";
+
 };
 
 
@@ -105,6 +143,7 @@ botao_cancelar.onclick = function() {
 
         campo.value = dados_originais[campos[i]];
         campo.readOnly = true;
+
     }
 
     botao_editar.hidden = false;
@@ -113,6 +152,7 @@ botao_cancelar.onclick = function() {
     botao_cep.hidden = true;
 
     mensagem.innerHTML = "Alterações canceladas.";
+
 };
 
 
@@ -125,15 +165,20 @@ botao_cep.onclick = async function() {
     for (let i = 0; i < cep.length; i++) {
 
         if (cep[i] >= "0" && cep[i] <= "9") {
+
             cep_numeros += cep[i];
+
         }
+
     }
 
     cep = cep_numeros;
 
     if (cep.length != 8) {
+
         mensagem.innerHTML = "Informe um CEP válido com 8 números.";
         return;
+
     }
 
     try {
@@ -142,8 +187,10 @@ botao_cep.onclick = async function() {
         let dados = await resposta.json();
 
         if (dados.erro) {
+
             mensagem.innerHTML = "CEP não encontrado.";
             return;
+
         }
 
         document.getElementById("rua_cliente").value = dados.logradouro || "";
@@ -154,8 +201,11 @@ botao_cep.onclick = async function() {
         mensagem.innerHTML = "Endereço preenchido! Confira os dados.";
 
     } catch (erro) {
+
         mensagem.innerHTML = "Não foi possível consultar o CEP.";
+
     }
+
 };
 
 
@@ -183,15 +233,21 @@ formulario.onsubmit = async function(event) {
     for (let i = 0; i < telefone.length; i++) {
 
         if (telefone[i] >= "0" && telefone[i] <= "9") {
+
             telefone_numeros += telefone[i];
+
         }
+
     }
 
     for (let i = 0; i < cep.length; i++) {
 
         if (cep[i] >= "0" && cep[i] <= "9") {
+
             cep_numeros += cep[i];
+
         }
+
     }
 
     telefone = telefone_numeros;
@@ -203,21 +259,28 @@ formulario.onsubmit = async function(event) {
 
         mensagem.innerHTML = "Preencha todos os campos obrigatórios.";
         return;
+
     }
 
     if (telefone.length != 10 && telefone.length != 11) {
+
         mensagem.innerHTML = "Informe um telefone válido.";
         return;
+
     }
 
     if (cep.length != 8) {
+
         mensagem.innerHTML = "O CEP deve possuir 8 números.";
         return;
+
     }
 
     if (estado.length != 2) {
+
         mensagem.innerHTML = "Informe a sigla do estado com 2 letras.";
         return;
+
     }
 
     // Dados enviados para o servidor
@@ -251,7 +314,9 @@ formulario.onsubmit = async function(event) {
             mensagem.innerHTML = "Dados atualizados com sucesso!";
 
             for (let i = 0; i < campos.length; i++) {
+
                 document.getElementById(campos[i]).readOnly = true;
+
             }
 
             botao_editar.hidden = false;
@@ -262,12 +327,75 @@ formulario.onsubmit = async function(event) {
             carregarDados();
 
         } else {
+
             mensagem.innerHTML = dados.mensagem || "Não foi possível atualizar os dados.";
+
+        }
+
+    } catch (erro) {
+
+        mensagem.innerHTML = "Erro ao conectar com o servidor.";
+
+    }
+
+};
+
+
+// =========================================
+// DESATIVAR CONTA DO CLIENTE
+// =========================================
+
+// Mostra a caixa de confirmação
+btn_abrir_desativacao.onclick = function() {
+    confirmacao_desativacao.hidden = false;
+    btn_abrir_desativacao.hidden = true;
+};
+
+// Fecha a caixa de confirmação
+btn_cancelar_desativacao.onclick = function() {
+    confirmacao_desativacao.hidden = true;
+    btn_abrir_desativacao.hidden = false;
+};
+
+// Confirma e desativa a conta no servidor
+btn_confirmar_desativacao.onclick = async function() {
+
+    if (!id_cliente) {
+        mensagem.innerHTML = "Faça login para desativar sua conta.";
+        return;
+    }
+
+    btn_confirmar_desativacao.disabled = true;
+    btn_confirmar_desativacao.textContent = "Desativando...";
+
+    try {
+        let resposta = await fetch("http://localhost:3001/api/minha-conta/" + id_cliente + "/desativar", {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json"
+            }
+        });
+
+        let dados = await resposta.json();
+
+        if (resposta.ok) {
+            // Encerra a sessão do usuário
+            sessionStorage.clear();
+
+            alert("Sua conta foi desativada com sucesso.");
+            window.location.href = "../../../../index.html";
+        } else {
+            mensagem.innerHTML = dados.mensagem || "Não foi possível desativar sua conta.";
+            btn_confirmar_desativacao.disabled = false;
+            btn_confirmar_desativacao.textContent = "Sim, desativar minha conta";
         }
 
     } catch (erro) {
         mensagem.innerHTML = "Erro ao conectar com o servidor.";
+        btn_confirmar_desativacao.disabled = false;
+        btn_confirmar_desativacao.textContent = "Sim, desativar minha conta";
     }
+
 };
 
 

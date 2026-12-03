@@ -167,3 +167,41 @@ exports.atualizarMinhaConta = async (req, res) => {
         });
     }
 };
+
+// Desativa a conta do cliente (soft delete)
+exports.desativarMinhaConta = async (req, res) => {
+    const idCliente = Number(req.params.id_cliente);
+
+    if (!Number.isInteger(idCliente) || idCliente <= 0) {
+        return res.status(400).json({
+            mensagem: 'Identificação do cliente inválida.'
+        });
+    }
+
+    try {
+        const resultado = await query(
+            `UPDATE CLIENTES
+             SET status_cliente = FALSE
+             WHERE id_cliente = $1
+             RETURNING id_cliente`,
+            [idCliente]
+        );
+
+        if (resultado.rowCount === 0) {
+            return res.status(404).json({
+                mensagem: 'Dados do cliente não encontrados.'
+            });
+        }
+
+        return res.status(200).json({
+            mensagem: 'Sua conta foi desativada com sucesso.'
+        });
+
+    } catch (error) {
+        console.error('Erro ao desativar conta:', error);
+
+        return res.status(500).json({
+            mensagem: 'Não foi possível desativar a conta.'
+        });
+    }
+};

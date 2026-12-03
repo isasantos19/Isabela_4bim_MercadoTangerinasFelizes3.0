@@ -1,4 +1,3 @@
-
 const express = require('express');
 const router = express.Router();
 
@@ -9,5 +8,8 @@ router.get('/:id_cliente', minhaContaController.consultarMinhaConta);
 
 // Rota para atualizar os dados da conta
 router.put('/:id_cliente', minhaContaController.atualizarMinhaConta);
+
+// Rota para desativar a conta do cliente
+router.patch('/:id_cliente/desativar', minhaContaController.desativarMinhaConta);
 
 module.exports = router;

@@ -1,0 +1,160 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    background: #101014;
+    color: #f5f5f5;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 15px;
+}
+
+main {
+    width: 100%;
+    max-width: 780px;
+}
+
+.formulario_dados {
+    background: #1b1b22;
+    border: 1px solid #303038;
+    border-radius: 12px;
+    padding: 30px;
+}
+
+.formulario_dados h2 {
+    color: #ffffff;
+    font-size: 24px;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #383840;
+}
+
+#form_conta {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.grupo_formulario h3 {
+    color: #ed536b;
+    font-size: 17px;
+    margin-bottom: 18px;
+}
+
+.campos_grupo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.campos_grupo > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.campos_grupo .campo_cidade {
+    grid-column: 1 / -1;
+}
+
+#form_conta label {
+    color: #d5d5dc;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.campo-senha-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+#form_conta input {
+    width: 100%;
+    padding: 13px 44px 13px 13px;
+    border: 1px solid #383840;
+    border-radius: 7px;
+    background: #111116;
+    color: #ffffff;
+    font-size: 14px;
+}
+
+#form_conta input:focus {
+    outline: none;
+    border-color: #c91936;
+}
+
+.campo-senha-wrapper .btn-mostrar-senha {
+    position: absolute;
+    right: 8px;
+    background: transparent !important;
+    border: none;
+    color: #92929c;
+    font-size: 16px;
+    padding: 6px !important;
+    cursor: pointer;
+}
+
+.campo-senha-wrapper .btn-mostrar-senha:hover {
+    color: #ffffff;
+}
+
+.acoes_formulario {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+#form_conta button[type="submit"],
+#form_conta #cancelar_edicao {
+    padding: 13px 22px;
+    border: none;
+    border-radius: 7px;
+    background: #c91936;
+    color: #ffffff;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#form_conta button[type="submit"]:hover {
+    background: #a5122a;
+}
+
+#form_conta #cancelar_edicao {
+    background: #383840;
+}
+
+#form_conta #cancelar_edicao:hover {
+    background: #50505a;
+}
+
+#mensagem_conta {
+    font-size: 14px;
+    min-height: 20px;
+}
+
+@media (max-width: 650px) {
+    .campos_grupo {
+        grid-template-columns: 1fr;
+    }
+
+    .campos_grupo .campo_cidade {
+        grid-column: auto;
+    }
+
+    .acoes_formulario {
+        flex-direction: column;
+    }
+
+    .acoes_formulario button {
+        width: 100%;
+    }
+}

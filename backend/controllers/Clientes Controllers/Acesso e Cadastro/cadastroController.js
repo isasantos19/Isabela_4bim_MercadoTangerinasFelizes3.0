@@ -2,6 +2,20 @@
 const { pool } = require('../../../database');
 const bcrypt = require('bcryptjs');
 
+const {
+    gerarToken,
+    gerarHashToken,
+    definirExpiracao
+} = require('../../../tokenConfirmacao');
+
+const {
+    enviarEmailConfirmacao
+} = require('../../../email');
+
+// =====================================================
+// CADASTRAR CLIENTE
+// =====================================================
+
 exports.cadastrarCliente = async (req, res) => {
     const {
         nome_pessoa,
@@ -18,7 +32,6 @@ exports.cadastrarCliente = async (req, res) => {
         estado_cliente
     } = req.body;
 
-    // Verifica os campos obrigatórios
     if (
         !nome_pessoa || !email_pessoa || !senha_pessoa ||
         !cpf_cliente || !telefone_cliente || !cep_cliente ||
@@ -30,15 +43,14 @@ exports.cadastrarCliente = async (req, res) => {
         });
     }
 
-    // Verifica o formato básico do e-mail
     if (!email_pessoa.includes('@') || !email_pessoa.includes('.')) {
         return res.status(400).json({
             mensagem: 'Informe um e-mail válido.'
         });
     }
 
-    // Remove caracteres que não sejam números do CPF e CEP
     let cpf = '';
+
     for (let i = 0; i < cpf_cliente.length; i++) {
         if (cpf_cliente[i] >= '0' && cpf_cliente[i] <= '9') {
             cpf += cpf_cliente[i];
@@ -46,6 +58,7 @@ exports.cadastrarCliente = async (req, res) => {
     }
 
     let cep = '';
+
     for (let i = 0; i < cep_cliente.length; i++) {
         if (cep_cliente[i] >= '0' && cep_cliente[i] <= '9') {
             cep += cep_cliente[i];
@@ -64,46 +77,63 @@ exports.cadastrarCliente = async (req, res) => {
         });
     }
 
-    // Verifica o tamanho dos campos
-    if (nome_pessoa.length > 100 || email_pessoa.length > 150 ||
-        senha_pessoa.length > 255 || telefone_cliente.length > 20 ||
-        rua_cliente.length > 150 || numero_cliente.length > 20 ||
+    if (
+        nome_pessoa.length > 100 ||
+        email_pessoa.length > 150 ||
+        senha_pessoa.length > 255 ||
+        telefone_cliente.length > 20 ||
+        rua_cliente.length > 150 ||
+        numero_cliente.length > 20 ||
         (complemento_cliente && complemento_cliente.length > 100) ||
-        bairro_cliente.length > 100 || cidade_cliente.length > 100 ||
-        estado_cliente.length !== 2) {
-
+        bairro_cliente.length > 100 ||
+        cidade_cliente.length > 100 ||
+        estado_cliente.length !== 2
+    ) {
         return res.status(400).json({
             mensagem: 'Um ou mais campos possuem tamanho inválido.'
         });
     }
 
     let conexao;
+    let transacaoIniciada = false;
 
     try {
+        console.log('INÍCIO DO CADASTRO DE CLIENTE');
+
         conexao = await pool.connect();
 
-        // Inicia a transação
         await conexao.query('BEGIN');
+        transacaoIniciada = true;
 
-        // Criptografa a senha
         const senhaCriptografada = await bcrypt.hash(senha_pessoa, 10);
 
-        // Cadastra a pessoa e recebe o ID gerado pelo PostgreSQL
+        const token = gerarToken();
+        const hashToken = gerarHashToken(token);
+        const expiracao = definirExpiracao();
+
         const resultadoPessoa = await conexao.query(
             `INSERT INTO PESSOA
-            (nome_pessoa, email_pessoa, senha_pessoa)
-            VALUES ($1, $2, $3)
+            (
+                nome_pessoa,
+                email_pessoa,
+                senha_pessoa,
+                email_confirmado,
+                token_confirmacao,
+                token_confirmacao_expira
+            )
+            VALUES ($1, $2, $3, FALSE, $4, $5)
             RETURNING id_pessoa`,
             [
                 nome_pessoa.trim(),
                 email_pessoa.trim().toLowerCase(),
-                senhaCriptografada
+                senhaCriptografada,
+                hashToken,
+                expiracao
             ]
         );
 
         const idPessoa = resultadoPessoa.rows[0].id_pessoa;
 
-        // Cadastra os dados do cliente utilizando o ID da pessoa
         await conexao.query(
             `INSERT INTO CLIENTES
             (
@@ -133,17 +163,46 @@ exports.cadastrarCliente = async (req, res) => {
             ]
         );
 
-        // Confirma as duas inserções
         await conexao.query('COMMIT');
+        transacaoIniciada = false;
 
-        return res.status(201).json({
-            mensagem: 'Cadastro realizado com sucesso!',
-            id_pessoa: idPessoa
-        });
+        console.log('CADASTRO SALVO NO BANCO. ID:', idPessoa);
+
+        const linkConfirmacao =
+            `http://localhost:${process.env.PORT || 3001}/api/confirmacao/${token}`;
+
+        console.log('1 - Chegou na etapa de envio do e-mail.');
+        console.log('2 - Destinatário:', email_pessoa.trim().toLowerCase());
+
+        try {
+            console.log('3 - Chamando enviarEmailConfirmacao...');
+
+            await enviarEmailConfirmacao(
+                email_pessoa.trim().toLowerCase(),
+                nome_pessoa.trim(),
+                linkConfirmacao
+            );
+
+            console.log('4 - Envio concluído com sucesso.');
+
+            return res.status(201).json({
+                mensagem: 'Cadastro realizado! Enviamos um e-mail para confirmar seu endereço.',
+                id_pessoa: idPessoa,
+                email_enviado: true
+            });
+
+        } catch (erroEmail) {
+            console.error('5 - Falha ao enviar confirmação:', erroEmail);
+
+            return res.status(201).json({
+                mensagem: 'Cadastro realizado, mas não foi possível enviar o e-mail de confirmação. Será necessário reenviá-lo.',
+                id_pessoa: idPessoa,
+                email_enviado: false
+            });
+        }
 
     } catch (error) {
-        // Desfaz as inserções caso ocorra algum erro
-        if (conexao) {
+        if (conexao && transacaoIniciada) {
             await conexao.query('ROLLBACK');
         }
 
@@ -157,6 +216,110 @@ exports.cadastrarCliente = async (req, res) => {
 
         return res.status(500).json({
             mensagem: 'Não foi possível realizar o cadastro.'
+        });
+
+    } finally {
+        if (conexao) {
+            conexao.release();
+        }
+    }
+};
+
+
+// =====================================================
+// REENVIAR CONFIRMAÇÃO PARA CLIENTE JÁ CADASTRADO
+// =====================================================
+
+exports.reenviarConfirmacao = async (req, res) => {
+    const { email_pessoa } = req.body;
+
+    if (!email_pessoa || !email_pessoa.includes('@')) {
+        return res.status(400).json({
+            mensagem: 'Informe um e-mail válido.'
+        });
+    }
+
+    let conexao;
+
+    try {
+        console.log('SOLICITAÇÃO DE REENVIO DE CONFIRMAÇÃO');
+
+        conexao = await pool.connect();
+
+        const email = email_pessoa.trim().toLowerCase();
+
+        // Procura somente pessoas que também possuem cadastro de cliente
+        const resultado = await conexao.query(
+            `SELECT
+                P.id_pessoa,
+                P.nome_pessoa,
+                P.email_pessoa,
+                P.email_confirmado
+            FROM PESSOA P
+            INNER JOIN CLIENTES C
+                ON C.id_pessoa = P.id_pessoa
+            WHERE LOWER(P.email_pessoa) = $1`,
+            [email]
+        );
+
+        if (resultado.rows.length === 0) {
+            return res.status(404).json({
+                mensagem: 'Não foi encontrada uma conta de cliente com esse e-mail.'
+            });
+        }
+
+        const cliente = resultado.rows[0];
+
+        if (cliente.email_confirmado) {
+            return res.status(400).json({
+                mensagem: 'Este e-mail já foi confirmado. Não é necessário reenviar a confirmação.'
+            });
+        }
+
+        // Gera um novo token para a conta existente
+        const token = gerarToken();
+        const hashToken = gerarHashToken(token);
+        const expiracao = definirExpiracao();
+
+        // Atualiza somente os dados de confirmação
+        await conexao.query(
+            `UPDATE PESSOA
+            SET
+                token_confirmacao = $1,
+                token_confirmacao_expira = $2
+            WHERE id_pessoa = $3
+            AND email_confirmado = FALSE`,
+            [
+                hashToken,
+                expiracao,
+                cliente.id_pessoa
+            ]
+        );
+
+        const linkConfirmacao =
+            `http://localhost:${process.env.PORT || 3001}/api/confirmacao/${token}`;
+
+        console.log('Conta pendente encontrada:', cliente.id_pessoa);
+        console.log('Enviando novo e-mail para:', cliente.email_pessoa);
+
+        await enviarEmailConfirmacao(
+            cliente.email_pessoa,
+            cliente.nome_pessoa,
+            linkConfirmacao
+        );
+
+        console.log('REENVIO CONCLUÍDO COM SUCESSO.');
+
+        return res.status(200).json({
+            mensagem: 'Um novo e-mail de confirmação foi enviado com sucesso.',
+            email_enviado: true
+        });
+
+    } catch (error) {
+        console.error('Erro ao reenviar confirmação:', error);
+
+        return res.status(500).json({
+            mensagem: 'Não foi possível reenviar o e-mail de confirmação.'
         });
 
     } finally {

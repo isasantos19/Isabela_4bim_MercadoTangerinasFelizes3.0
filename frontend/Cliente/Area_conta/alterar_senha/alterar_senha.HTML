@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alterar Senha - Mercado Tangerinas Felizes</title>
+    <link rel="stylesheet" href="alterar_senha.css">
+</head>
+
+<body>
+
+    <main>
+        <section class="formulario_dados">
+
+            <h2>Alterar senha</h2>
+
+            <form id="form_conta" novalidate>
+
+                <div class="grupo_formulario">
+                    <h3>Segurança da conta</h3>
+
+                    <div class="campos_grupo">
+
+                        <div class="campo_cidade">
+                            <label for="senha_atual">Senha atual</label>
+                            <div class="campo-senha-wrapper">
+                                <input
+                                    type="password"
+                                    id="senha_atual"
+                                    name="senha_atual"
+                                    placeholder="Digite sua senha atual"
+                                    required
+                                >
+                                <button type="button" class="btn-mostrar-senha" data-alvo="senha_atual" title="Mostrar ou ocultar senha">
+                                    👁️
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="nova_senha">Nova senha</label>
+                            <div class="campo-senha-wrapper">
+                                <input
+                                    type="password"
+                                    id="nova_senha"
+                                    name="nova_senha"
+                                    placeholder="Mínimo de 6 caracteres"
+                                    minlength="6"
+                                    required
+                                >
+                                <button type="button" class="btn-mostrar-senha" data-alvo="nova_senha" title="Mostrar ou ocultar senha">
+                                    👁️
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="confirmar_senha">Confirmar nova senha</label>
+                            <div class="campo-senha-wrapper">
+                                <input
+                                    type="password"
+                                    id="confirmar_senha"
+                                    name="confirmar_senha"
+                                    placeholder="Repita a nova senha"
+                                    minlength="6"
+                                    required
+                                >
+                                <button type="button" class="btn-mostrar-senha" data-alvo="confirmar_senha" title="Mostrar ou ocultar senha">
+                                    👁️
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <p id="mensagem_conta"></p>
+
+                <div class="acoes_formulario">
+                    <button type="button" id="cancelar_edicao">Limpar campos</button>
+                    <button type="submit" id="salvar_senha">Salvar nova senha</button>
+                </div>
+
+            </form>
+
+        </section>
+    </main>
+
+    <script src="alterar_senha.js"></script>
+
+</body>
+</html>

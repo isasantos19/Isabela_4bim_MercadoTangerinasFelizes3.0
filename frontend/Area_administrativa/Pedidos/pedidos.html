@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Pedidos - Mercado Tangerinas Felizes</title>
+    <link rel="stylesheet" href="pedidos.css">
+    <script src="pedidos.js" defer></script>
+</head>
+
+<body onload="inicializar()">
+
+    <header>
+        <h1>Pedidos Realizados</h1>
+        <p>Acompanhe os pedidos dos clientes, visualize os itens e atualize o status.</p>
+    </header>
+
+    <nav>
+        <a href="../Menu/menu.html">Menu</a>
+        <a href="../Pedidos/pedidos.html">Pedidos</a>
+        <a href="../Produtos/produtos.html">Produtos</a>
+        <a href="../Categorias/categoria.html">Categorias</a>
+        <a href="../Clientes/clientes.html">Clientes</a>
+        <a href="../Estoque/estoque.html">Estoque</a>
+        <a href="../Adm_cadastro/administradores.HTML">Administradores</a>
+    </nav>
+
+    <main class="container-master">
+
+        <!-- COLUNA DA ESQUERDA: FILTROS E LISTA -->
+        <section class="pesquisa-pedidos">
+
+            <h2>Pesquisar pedidos</h2>
+
+            <p>
+                Busque pelo número do pedido, nome, e-mail ou CPF do cliente.
+            </p>
+
+            <div class="filtros-grupo">
+                <input
+                    type="search"
+                    id="campoPesquisa"
+                    placeholder="Digite o nº do pedido, nome, e-mail ou CPF..."
+                    oninput="listarPedidos()"
+                >
+
+                <select id="filtroStatus" onchange="listarPedidos()">
+                    <option value="Todos">Todos os status</option>
+                    <option value="Pendente">Pendente</option>
+                    <option value="Em preparação">Em preparação</option>
+                    <option value="Saiu para entrega">Saiu para entrega</option>
+                    <option value="Entregue">Entregue</option>
+                    <option value="Pronto para retirada">Pronto para retirada</option>
+                    <option value="Retirado">Retirado</option>
+                    <option value="Cancelado">Cancelado</option>
+                </select>
+
+            <div id="mensagemLista">
+                Carregando pedidos...
+            </div>
+
+            <div id="outputSaida"></div>
+
+        </section>
+
+        <!-- COLUNA DA DIREITA: DETALHES E ALTERAÇÃO DE STATUS -->
+        <section class="detalhes-pedido">
+
+            <h2>Detalhes do Pedido</h2>
+
+            <div id="dadosPedido">
+                <p>Selecione um pedido da lista ao lado para visualizar os itens e atualizar o status.</p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Isabela Maria Ferreira dos Santos | Turma M32 | 2026</p>
+    </footer>
+
+</body>
+
+</html>

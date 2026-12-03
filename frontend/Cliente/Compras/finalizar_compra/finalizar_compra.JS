@@ -1,4 +1,3 @@
-
 let produtos_carrinho = [];
 let dados_cliente = {};
 
@@ -229,6 +228,86 @@ async function buscarCepAlternativo() {
 }
 
 
+// Exibe a tela/cartão de confirmação na própria página
+function exibirConfirmacaoPedido(dados) {
+    const main = document.querySelector("main");
+    const numeroPedido = dados.id_pedido || (dados.pedido && dados.pedido.id_pedido);
+
+    main.innerHTML = `
+        <section style="
+            text-align: center;
+            padding: 48px 28px;
+            max-width: 560px;
+            margin: 20px auto;
+            width: 100%;
+        ">
+            <div style="
+                width: 76px;
+                height: 76px;
+                margin: 0 auto 22px;
+                border-radius: 50%;
+                background: rgba(74, 222, 128, 0.14);
+                border: 2px solid #4ade80;
+                color: #4ade80;
+                font-size: 38px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            ">✓</div>
+
+            <h2 style="
+                color: #ffffff;
+                font-size: 26px;
+                margin-bottom: 12px;
+                border: none;
+                padding: 0;
+                justify-content: center;
+            ">Pedido confirmado com sucesso!</h2>
+
+            <p style="
+                color: #a4a4ae;
+                font-size: 15px;
+                margin-bottom: 28px;
+            ">
+                ${numeroPedido ? `O pedido <strong style="color: #ffffff;">#${numeroPedido}</strong> foi registrado e já está sendo preparado.` : "Seu pedido foi registrado e já está sendo preparado."}
+            </p>
+
+            <div style="
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            ">
+                <a href="../../Area_conta/perfil/perfil.HTML" style="
+                    display: block;
+                    width: 100%;
+                    padding: 15px;
+                    background-color: #c91936;
+                    color: #ffffff;
+                    text-decoration: none;
+                    border-radius: 10px;
+                    font-size: 15px;
+                    font-weight: bold;
+                    box-shadow: 0 8px 22px rgba(201, 25, 54, 0.35);
+                ">Ver minhas compras</a>
+
+                <a href="../../../Menu/menu.HTML" style="
+                    display: block;
+                    width: 100%;
+                    padding: 13px;
+                    background-color: #22222a;
+                    border: 1px solid #32323c;
+                    color: #d2d2da;
+                    text-decoration: none;
+                    border-radius: 10px;
+                    font-size: 14px;
+                    font-weight: bold;
+                ">Continuar comprando</a>
+            </div>
+        </section>
+    `;
+}
+
+
 // Confirma o pedido
 async function confirmarPedido() {
 
@@ -369,10 +448,7 @@ async function confirmarPedido() {
 
             localStorage.removeItem("identificador_carrinho");
 
-            mensagem.textContent = "Pedido realizado com sucesso!";
-
-            window.location.href =
-                "../../Area_conta/minha_compras/minha_compra.HTML";
+            exibirConfirmacaoPedido(dados);
 
         } else {
 

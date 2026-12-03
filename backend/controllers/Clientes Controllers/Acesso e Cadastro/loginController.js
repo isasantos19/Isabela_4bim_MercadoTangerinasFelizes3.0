@@ -21,6 +21,7 @@ exports.entrarCliente = async (req, res) => {
                 PESSOA.email_pessoa,
                 PESSOA.senha_pessoa,
                 PESSOA.permissao_adm,
+                PESSOA.email_confirmado,
                 CLIENTES.id_cliente,
                 CLIENTES.status_cliente
             FROM PESSOA
@@ -58,12 +59,24 @@ exports.entrarCliente = async (req, res) => {
             });
         }
 
+        // Verifica se o e-mail foi confirmado
+        if (pessoa.email_confirmado !== true) {
+            return res.status(403).json({
+                codigo: 'EMAIL_NAO_CONFIRMADO',
+                mensagem: 'Seu e-mail ainda não foi confirmado. Verifique sua caixa de entrada para encontrar o link de confirmação.'
+            });
+        }
+
         // Verifica as permissões de acesso
         const pode_entrar_adm = pessoa.permissao_adm === true;
 
-        const pode_entrar_cliente =
+        const cliente_ativo =
             pessoa.id_cliente != null &&
             pessoa.status_cliente === true;
+
+        // Todo administrador também pode acessar a área do cliente
+        const pode_entrar_cliente =
+            pode_entrar_adm || cliente_ativo;
 
         // Impede o acesso se a conta não tiver nenhum acesso disponível
         if (!pode_entrar_adm && !pode_entrar_cliente) {
@@ -80,7 +93,7 @@ exports.entrarCliente = async (req, res) => {
                 nome_pessoa: pessoa.nome_pessoa,
                 email_pessoa: pessoa.email_pessoa
             },
-            cliente: pode_entrar_cliente ? {
+            cliente: cliente_ativo ? {
                 id_cliente: pessoa.id_cliente
             } : null,
             acessos: {

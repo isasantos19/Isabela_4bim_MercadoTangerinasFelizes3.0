@@ -1,9 +1,10 @@
 
-let mensagemPedido = document.getElementById("mensagem_pedido");
-let informacoesPedido = document.getElementById("informacoes_pedido");
+let painelDetalhes = document.getElementById("painel_detalhes");
 
-let parametros = new URLSearchParams(window.location.search);
-let idPedido = parametros.get("id_pedido");
+let mensagemPedido = painelDetalhes.querySelector("#mensagem_pedido");
+let informacoesPedido = painelDetalhes.querySelector("#informacoes_pedido");
+
+let idPedido = painelDetalhes.dataset.idPedido;
 let idCliente = sessionStorage.getItem("id_cliente");
 
 async function carregarPedido() {
@@ -18,8 +19,9 @@ async function carregarPedido() {
     try {
 
         let resposta = await fetch(
-        "http://localhost:3001/api/detalhar-pedido/" + encodeURIComponent(idPedido) +
-        "?id_cliente=" + encodeURIComponent(idCliente)
+            "http://localhost:3001/api/detalhar-pedido/" +
+            encodeURIComponent(idPedido) +
+            "?id_cliente=" + encodeURIComponent(idCliente)
         );
 
         let dados = await resposta.json();
@@ -33,20 +35,20 @@ async function carregarPedido() {
         let pedido = dados.pedido;
         let itens = dados.itens;
 
-        document.getElementById("id_pedido").textContent =
+        painelDetalhes.querySelector("#id_pedido").textContent =
             "Número do pedido: " + pedido.id_pedido;
 
-        document.getElementById("data_pedido").textContent =
+        painelDetalhes.querySelector("#data_pedido").textContent =
             "Data do pedido: " +
             new Date(pedido.data_pedido).toLocaleString("pt-BR");
 
-        document.getElementById("status_pedido").textContent =
+        painelDetalhes.querySelector("#status_pedido").textContent =
             "Status: " + pedido.status_pedido;
 
-        document.getElementById("forma_recebimento").textContent =
+        painelDetalhes.querySelector("#forma_recebimento").textContent =
             "Forma de recebimento: " + pedido.forma_recebimento;
 
-        document.getElementById("forma_pagamento").textContent =
+        painelDetalhes.querySelector("#forma_pagamento").textContent =
             "Forma de pagamento: " + pedido.forma_pagamento;
 
         let endereco = "";
@@ -68,23 +70,19 @@ async function carregarPedido() {
             endereco = "Retirada na loja.";
         }
 
-        document.getElementById("endereco_entrega").textContent =
-            endereco;
+        painelDetalhes.querySelector("#endereco_entrega").textContent = endereco;
 
-        let listaProdutos = document.getElementById("lista_produtos");
-
+        let listaProdutos = painelDetalhes.querySelector("#lista_produtos");
         listaProdutos.innerHTML = "";
 
         for (let i = 0; i < itens.length; i++) {
 
             let produto = itens[i];
-
             let item = document.createElement("div");
 
             let imagem = document.createElement("img");
             imagem.src = produto.imagem_produto;
             imagem.alt = produto.nome_produto;
-            imagem.width = 100;
 
             let nome = document.createElement("h4");
             nome.textContent = produto.nome_produto;
@@ -97,17 +95,17 @@ async function carregarPedido() {
 
             let preco = document.createElement("p");
             preco.textContent = "Preço unitário: " +
-                Number(produto.preco_unitario).toLocaleString(
-                    "pt-BR",
-                    { style: "currency", currency: "BRL" }
-                );
+                Number(produto.preco_unitario).toLocaleString("pt-BR", {
+                    style: "currency",
+                    currency: "BRL"
+                });
 
             let subtotal = document.createElement("p");
             subtotal.textContent = "Subtotal: " +
-                Number(produto.subtotal).toLocaleString(
-                    "pt-BR",
-                    { style: "currency", currency: "BRL" }
-                );
+                Number(produto.subtotal).toLocaleString("pt-BR", {
+                    style: "currency",
+                    currency: "BRL"
+                });
 
             item.appendChild(imagem);
             item.appendChild(nome);
@@ -119,11 +117,11 @@ async function carregarPedido() {
             listaProdutos.appendChild(item);
         }
 
-        document.getElementById("total_pedido").textContent =
-            "Total: " + Number(pedido.total_pedido).toLocaleString(
-                "pt-BR",
-                { style: "currency", currency: "BRL" }
-            );
+        painelDetalhes.querySelector("#total_pedido").textContent =
+            "Total: " + Number(pedido.total_pedido).toLocaleString("pt-BR", {
+                style: "currency",
+                currency: "BRL"
+            });
 
         mensagemPedido.textContent = "";
         informacoesPedido.hidden = false;

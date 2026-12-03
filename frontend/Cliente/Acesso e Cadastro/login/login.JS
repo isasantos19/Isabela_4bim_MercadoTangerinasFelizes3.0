@@ -5,10 +5,18 @@ let campo_senha = document.getElementById("senha_pessoa");
 
 let opcoes_acesso = document.getElementById("opcoes_acesso");
 let link_cadastro = document.getElementById("link_cadastro");
+let titulo_area_login = document.getElementById("titulo_area_login");
+
+// Elementos de Esqueci minha senha
+let link_esqueci_senha = document.getElementById("link_esqueci_senha");
+let area_esqueci_senha = document.getElementById("area_esqueci_senha");
+let voltar_login = document.getElementById("voltar_login");
+let btn_enviar_recuperacao = document.getElementById("btn_enviar_recuperacao");
+let mensagem_recuperacao = document.getElementById("mensagem_recuperacao");
 
 // Caminhos das páginas
 let pagina_cliente = "../../../../index.html";
-let pagina_adm = "/frontend/Area_administrativa/Menu/menu.HTML";
+let pagina_adm = "../../../Area_administrativa/Menu/menu.html";
 
 // Mostra ou esconde a senha
 mostrar_senha.onchange = function() {
@@ -121,7 +129,11 @@ formulario.onsubmit = async function(event) {
 
         if (resposta.ok) {
 
+            // Salva os dados da pessoa conectada
             sessionStorage.setItem("id_pessoa", dados.pessoa.id_pessoa);
+            sessionStorage.setItem("nome_pessoa", dados.pessoa.nome_pessoa);
+            sessionStorage.setItem("email_pessoa", dados.pessoa.email_pessoa);
+
             sessionStorage.setItem("permissao_adm", dados.acessos.adm);
 
             if (dados.cliente) {
@@ -148,4 +160,68 @@ formulario.onsubmit = async function(event) {
 
     }
 
+};
+
+// Abre a área de recuperação de senha
+link_esqueci_senha.onclick = function(event) {
+    event.preventDefault();
+
+    formulario.style.display = "none";
+    link_cadastro.style.display = "none";
+    mensagem.innerHTML = "";
+
+    titulo_area_login.textContent = "Recuperar senha";
+    area_esqueci_senha.style.display = "block";
+};
+
+// Volta para o formulário de login
+voltar_login.onclick = function(event) {
+    event.preventDefault();
+
+    area_esqueci_senha.style.display = "none";
+    mensagem_recuperacao.innerHTML = "";
+
+    titulo_area_login.textContent = "Entrar na minha conta";
+    formulario.style.display = "block";
+    link_cadastro.style.display = "block";
+};
+
+// Envia o pedido de recuperação para o servidor
+btn_enviar_recuperacao.onclick = async function() {
+    let email = document.getElementById("email_recuperacao").value.trim();
+
+    if (email == "" || !email.includes("@") || !email.includes(".")) {
+        mensagem_recuperacao.style.color = "#ed536b";
+        mensagem_recuperacao.textContent = "Informe um e-mail válido.";
+        return;
+    }
+
+    btn_enviar_recuperacao.disabled = true;
+    btn_enviar_recuperacao.textContent = "Enviando...";
+
+    try {
+        let resposta = await fetch("http://localhost:3001/api/recuperar-senha/esqueci-senha", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ email_pessoa: email })
+        });
+
+        let dados = await resposta.json();
+
+        if (resposta.ok) {
+            mensagem_recuperacao.style.color = "#86efac";
+            mensagem_recuperacao.textContent = dados.mensagem;
+        } else {
+            mensagem_recuperacao.style.color = "#ed536b";
+            mensagem_recuperacao.textContent = dados.mensagem || "Não foi possível enviar o e-mail.";
+        }
+    } catch (erro) {
+        mensagem_recuperacao.style.color = "#ed536b";
+        mensagem_recuperacao.textContent = "Erro ao conectar com o servidor.";
+    } finally {
+        btn_enviar_recuperacao.disabled = false;
+        btn_enviar_recuperacao.textContent = "Enviar link de recuperação";
+    }
 };

@@ -234,7 +234,10 @@ async function salvar() {
         imagem_produto: nomeImagem
     };
 
+    let mensagemSucesso = "";
+
     try {
+
         if (oQueEstaFazendo === 'inserindo') {
             const resposta = await fetch(`${URL_API}/produtos`, {
                 method: 'POST',
@@ -247,7 +250,7 @@ async function salvar() {
             const data = await resposta.json();
 
             if (data.sucesso) {
-                mostrarAviso("Inserido no Banco de Dados com sucesso!");
+                mensagemSucesso = "Inserido no Banco de Dados com sucesso!";
             } else {
                 mostrarAviso(data.mensagem);
                 return;
@@ -265,7 +268,7 @@ async function salvar() {
             const data = await resposta.json();
 
             if (data.sucesso) {
-                mostrarAviso("Alterado no Banco de Dados com sucesso!");
+                mensagemSucesso = "Alterado no Banco de Dados com sucesso!";
             } else {
                 mostrarAviso(data.mensagem);
                 return;
@@ -279,7 +282,7 @@ async function salvar() {
             const data = await resposta.json();
 
             if (data.sucesso) {
-                mostrarAviso("Excluído do Banco de Dados!");
+                mensagemSucesso = "Excluído do Banco de Dados!";
             } else {
                 mostrarAviso(data.mensagem);
                 return;
@@ -299,6 +302,8 @@ async function salvar() {
         document.getElementById("inputId_produto").value = "";
 
         await listar();
+
+        mostrarAviso(mensagemSucesso);
 
     } catch (erro) {
         mostrarAviso("Erro ao efetuar operação no servidor.");

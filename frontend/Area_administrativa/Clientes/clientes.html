@@ -1,80 +1,74 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CRUD Clientes</title>
+    <title>Clientes Cadastrados</title>
     <link rel="stylesheet" href="clientes.css">
+    <script src="clientes.js" defer></script>
 </head>
 
 <body onload="inicializar()">
 
     <header>
-        <h1>Cadastro de Clientes</h1>
-        <p>Gerencie os clientes cadastrados no sistema.</p>
+        <h1>Clientes Cadastrados</h1>
+        <p>Consulte os clientes cadastrados no mercado.</p>
     </header>
 
-    <nav>
+     <nav>
         <a href="../Menu/menu.html">Menu</a>
+        <a href="../Pedidos/pedidos.html">Pedidos</a>
         <a href="../Produtos/produtos.html">Produtos</a>
         <a href="../Categorias/categoria.html">Categorias</a>
-        <a href="../Fornecedores/fornecedores.html">Fornecedores</a>
         <a href="../Clientes/clientes.html">Clientes</a>
         <a href="../Estoque/estoque.html">Estoque</a>
+        <a href="../Adm_cadastro/administradores.HTML">Administradores</a>
     </nav>
 
+
     <main class="container-master">
-        <div class="conteudo-principal">
 
-            <section class="form-esquerda">
-                <h2>Dados do Cliente</h2>
+        <section class="pesquisa-clientes">
 
-                <label for="inputId_cliente">ID do Cliente</label>
-                <div class="linha-id">
-                    <input type="text" name="inputId_cliente" id="inputId_cliente" placeholder="Ex: 1" maxlength="10">
-                    <input type="button" value="Procure" id="btProcure" onclick="procure()">
-                    <input type="button" value="Inserir" id="btInserir" onclick="inserir()" style="display:none;">
-                    <input type="button" value="Alterar" id="btAlterar" onclick="alterar()" style="display:none;">
-                    <input type="button" value="Excluir" id="btExcluir" onclick="excluir()" style="display:none;">
-                </div>
+            <h2>Pesquisar clientes</h2>
 
-                <label for="inputnome_cliente">Nome do Cliente:</label>
-                <input type="text" name="inputnome_cliente" id="inputnome_cliente" placeholder="Ex: Maria da Silva" maxlength="100">
+            <p>
+                Pesquise pelo nome, e-mail ou CPF do cliente.
+            </p>
 
-                <label for="inputcpf_cliente">CPF:</label>
-                <input type="text" name="inputcpf_cliente" id="inputcpf_cliente" placeholder="Ex: 000.000.000-00" maxlength="14">
+            <input
+                type="search"
+                id="campoPesquisa"
+                placeholder="Digite o nome, e-mail ou CPF..."
+                oninput="pesquisarClientes()"
+            >
 
-                <label for="inputtelefone_cliente">Telefone:</label>
-                <input type="text" name="inputtelefone_cliente" id="inputtelefone_cliente" placeholder="Ex: (44) 99999-9999" maxlength="15">
+            <div id="mensagemLista">
+                Carregando clientes...
+            </div>
 
-                <label for="inputemail_cliente">E-mail:</label>
-                <input type="email" name="inputemail_cliente" id="inputemail_cliente" placeholder="Ex: cliente@email.com" maxlength="50">
+            <div id="outputSaida"></div>
 
-                <label for="inputnum_cartao">Número do Cartão:</label>
-                <input type="text" name="inputnum_cartao" id="inputnum_cartao" placeholder="Ex: 100001" maxlength="20">
+        </section>
 
-                <div id="divAviso">Informe o ID e clique em Procure</div>
+        <section class="detalhes-cliente">
 
-                <div class="botoes-acao">
-                    <input type="button" value="Salvar" id="btSalvar" onclick="salvar()" style="display:none;">
-                    <input type="button" value="Cancelar" id="btCancelar" onclick="cancelarOperacao()" style="display:none;">
-                </div>
-            </section>
+            <h2>Dados do Cliente</h2>
 
-            <section class="lista-cliente">
-                <h3>Clientes Cadastrados</h3>
-                <div id="outputSaida">Carregando...</div>
-            </section>
+            <div id="dadosCliente">
+                <p>Selecione um cliente da lista para visualizar seus dados.</p>
+            </div>
 
-        </div>
+        </section>
+
     </main>
 
     <footer>
         <p>Isabela Maria Ferreira dos Santos | Turma M32 | 2026</p>
     </footer>
 
-    <script src="./clientes.js"></script>
-
 </body>
+
 </html>
